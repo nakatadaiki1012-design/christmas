@@ -50,9 +50,53 @@ figure{margin:0}figcaption{font-weight:900;padding-top:6px}
 @keyframes fall{to{transform:translate(30px,105vh)}}
 @media(prefers-reduced-motion:reduce){#snow i{animation:none;top:var(--y)}}
 @media(min-width:760px){#play{grid-template-columns:1fr 1fr;align-items:center;gap:28px}#photo{max-height:58vh}}
+/* オープニング */
+#intro{position:fixed;inset:0;z-index:10;overflow:hidden;background:linear-gradient(#04172b,#0c3b2e 75%);display:grid;grid-template-rows:46% 1fr;justify-items:center;text-align:center;transition:opacity .6s,transform .6s}
+#intro.bye{opacity:0;transform:scale(1.15);pointer-events:none}
+#moon{position:absolute;top:7%;left:50%;width:min(46vw,34vh);aspect-ratio:1;border-radius:50%;background:#ffedb0;box-shadow:0 0 70px #ffedb070;transform:translateX(-50%)}
+#sleigh{position:absolute;top:13%;left:0;width:min(74vw,460px);animation:fly 3.4s cubic-bezier(.35,.1,.6,1) both}
+@keyframes fly{0%{transform:translate(-105%,90px) rotate(-10deg)}45%{transform:translate(calc(50vw - 50%),0) rotate(-3deg)}100%{transform:translate(105vw,-120px) rotate(-14deg)}}
+#lost{position:absolute;top:24%;left:50%;width:54px;margin-left:-27px;animation:drop 1.7s 1.5s cubic-bezier(.5,0,.8,.6) both}
+@keyframes drop{0%{opacity:0;transform:none}8%{opacity:1}100%{opacity:1;transform:translateY(62vh) rotate(560deg)}}
+#ground{position:absolute;bottom:0;left:0;width:100%;height:13vh;min-height:80px}
+#words{grid-row:2;position:relative;padding:0 18px;display:grid;gap:14px;align-content:start;justify-items:center;padding-top:2vh}
+#words>*{animation:rise .7s both}
+#words p{animation-delay:2.2s;font-weight:900}#words h2{animation-delay:3.1s;font-size:clamp(28px,8.6vw,58px);color:var(--gold)}#words button{animation-delay:3.8s;font-size:19px;min-height:56px;padding:8px 34px}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.fast *{animation-duration:.01s!important;animation-delay:0s!important}
+/* 正解の演出 */
+#fx{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#04170fd9;animation:fade .2s}
+#fx canvas{position:absolute;inset:0;width:100%;height:100%}
+#fx.rain{background:none;pointer-events:none}
+@keyframes fade{from{opacity:0}}
+#card{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;padding:16px}
+#card svg{width:min(56vw,250px);overflow:visible}
+#card b{font:400 clamp(44px,14vw,84px)/1.1 "Mochiy Pop One","Zen Maru Gothic",sans-serif;color:var(--gold);animation:pop .55s cubic-bezier(.2,1.7,.4,1) both}
+#card strong{font-size:20px;animation:rise .4s .35s both}
+@keyframes pop{from{opacity:0;transform:scale(.2) rotate(-14deg)}}
+.star{transform-origin:50% 50%;animation:pop .6s cubic-bezier(.2,1.7,.4,1) both}
+.box{transform-origin:50% 100%;animation:shake .9s both}
+@keyframes shake{0%,100%{transform:none}15%,45%,75%{transform:rotate(-5deg)}30%,60%,90%{transform:rotate(5deg)}}
+.lid{animation:lid .8s .9s cubic-bezier(.2,.8,.4,1) both}
+@keyframes lid{to{transform:translate(70px,-150px) rotate(50deg);opacity:0}}
+.shine{transform-origin:100px 100px;animation:shine .7s 1s both}
+@keyframes shine{from{opacity:0;transform:scale(.1)}}
+.no{animation:no .4s}
+@keyframes no{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#hint:not([hidden]) .pic,#goal:not([hidden]) .pic{animation:rise .6s both}
+@media(prefers-reduced-motion:reduce){#intro *,#fx *,.no,.pic{animation-duration:.01s!important;animation-delay:0s!important}#sleigh{display:none}}
 </style></head><body>
 <div id="snow" aria-hidden="true"></div>
-<main>
+<div id="intro" role="dialog" aria-label="オープニング"><div id="moon"></div>
+<svg id="sleigh" viewBox="0 0 460 190" aria-hidden="true"><defs><g id="deer"><path fill="none" stroke="#6b3f22" stroke-width="8" stroke-linecap="round" d="M20 72 2 98M30 74 20 104M72 72 92 92M64 74 74 102"/><ellipse cx="46" cy="60" rx="36" ry="18" fill="#a4683a"/><path fill="#a4683a" d="M66 58 80 18 98 24 80 66z"/><ellipse cx="96" cy="20" rx="18" ry="11" fill="#a4683a"/><path fill="none" stroke="#e9cf9c" stroke-width="4" stroke-linecap="round" d="M88 10 82-14M84-4 72-10M94 8 98-14M97-6 108-12"/><circle cx="114" cy="19" r="5" fill="#ff4148"/><circle cx="99" cy="16" r="2.4" fill="#25130a"/><path stroke="#d92b35" stroke-width="6" d="M70 46 88 52"/></g></defs>
+<path fill="none" stroke="#ffd25e" stroke-width="3" d="M168 108Q250 100 420 78"/><use href="#deer" x="220" y="42"/><use href="#deer" x="338" y="22"/>
+<path fill="#8a5a32" d="M18 104Q6 44 44 40 84 40 78 104z"/><path stroke="#ffd25e" stroke-width="5" d="M34 46H62"/>
+<path fill="#d92b35" d="M84 112Q80 58 112 58 146 60 142 112z"/><path stroke="#d92b35" stroke-width="14" stroke-linecap="round" d="M128 78 162 92"/><circle cx="166" cy="94" r="8" fill="#fffaf0"/><circle cx="114" cy="44" r="17" fill="#f6c9a5"/><path fill="#fffaf0" d="M98 46Q100 78 118 78 134 72 131 46 114 58 98 46z"/><path fill="#d92b35" d="M97 36Q104 6 84 2 122-6 132 36z"/><circle cx="82" cy="4" r="7" fill="#fffaf0"/><rect x="94" y="31" width="41" height="9" rx="4.5" fill="#fffaf0"/><circle cx="121" cy="45" r="2.5" fill="#25130a"/>
+<path fill="#b81f2a" d="M6 78Q6 146 40 146H150Q178 142 180 100L160 112H60Q34 112 26 78z"/><path fill="none" stroke="#ffd25e" stroke-width="6" stroke-linecap="round" d="M16 168H176Q204 166 200 142M48 146V168M138 146V168M8 78H26"/></svg>
+<svg id="lost" viewBox="0 0 60 110" aria-hidden="true"><g fill="none" stroke="#ffd25e" stroke-width="10"><circle cx="30" cy="28" r="20"/><path d="M30 48V104M30 78H50M30 97H46"/></g></svg>
+<svg id="ground" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#cfe5dc" d="M0 40Q100 0 220 34T400 20V100H0z"/><path fill="#fffaf0" d="M0 66Q120 34 240 60T400 50V100H0z"/></svg>
+<div id="words"><p>大変！サンタが空から鍵を落としてしまった！</p><h2>サンタがなくした<br>鍵を捜そう</h2><button id="go">捜しに行く</button></div></div>
+<main inert>
 <h1 id="top" tabindex="-1">サンタがなくした鍵を捜そう</h1>
 <div id="game"><nav id="sets" aria-label="問題をえらぶ"></nav>
 <div id="play"><img id="photo" class="pic" alt="">
@@ -80,6 +124,7 @@ const open=async(secret,box)=>{
   try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct))}catch{return null}
 };
 const $=i=>document.getElementById(i),N=DATA.q.length,G=[0,1,2],KEY='nazotoki';
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let got=Array(N).fill(null),cur=0,view='q',busy=false,pics={};
 const part=g=>got.slice(g*3,g*3+3),done=g=>part(g).every(Boolean);
 // 1・4・7問目は最初から、ほかは同じセットの前の問題をとくと開く
@@ -97,6 +142,40 @@ function show(i,msg=''){
   $('answer').value='';$('answer').disabled=$('send').disabled=!!got[i];$('msg').textContent=msg||(got[i]?'この問題は正解ずみです':'');
   frame('q');
 }
+// 紙吹雪。rain=true なら上から降り、false なら中央からはじける
+function confetti(cv,rain){
+  if(calm)return;
+  const c=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,C=['#ffd25e','#d92b35','#fffaf0','#4fc38a','#ff8f70'];
+  const R=Math.random,P=Array.from({length:rain?170:120},(_,i)=>{const a=R()*6.3,s=4+R()*11;return{x:rain?R()*W:W/2,y:rain?-R()*H*1.2:H*.42,vx:rain?R()*2-1:Math.cos(a)*s,vy:rain?2+R()*3:Math.sin(a)*s-4,r:4+R()*7,a,k:i%3,c:C[i%5]}});
+  const t0=performance.now();let last=t0;
+  const step=t=>{
+    if(!cv.isConnected)return;const d=Math.min((t-last)/16.7,3);last=t;c.clearRect(0,0,W,H);
+    for(const p of P){
+      if(!rain){p.vy+=.25*d;p.vx*=.985**d}p.x+=p.vx*d;p.y+=p.vy*d;p.a+=.09*d;
+      c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=p.c;c.beginPath();
+      if(p.k===0)c.rect(-p.r,-p.r/2,p.r*2,p.r);else if(p.k===1)c.arc(0,0,p.r*.6,0,7);
+      else for(let i=0;i<10;i++){const q=i%2?p.r*.45:p.r*1.2;c.lineTo(Math.cos(i*.628)*q,Math.sin(i*.628)*q)}
+      c.fill();c.restore();
+    }
+    if(t-t0<7000)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const STAR='<svg class="star" viewBox="0 0 200 190"><path fill="#ffd25e" stroke="#fffaf0" stroke-width="7" stroke-linejoin="round" d="m100 8 27 58 63 8-46 43 12 63-56-31-56 31 12-63L10 74l63-8z"/><path fill="none" stroke="#3a2600" stroke-width="6" stroke-linecap="round" d="M80 88v8M120 88v8M80 112q20 20 40 0"/></svg>';
+const GIFT='<svg viewBox="0 0 200 190"><g class="shine" fill="#ffe9a8">'+Array.from({length:12},(_,i)=>`<path d="M96 100 88-30h24l-8 130z" transform="rotate(${i*30} 100 100)"/>`).join('')+'</g><g class="box"><path fill="#d92b35" d="M30 84h140v98H30z"/><path fill="#ffd25e" d="M88 84h24v98H88z"/><g class="lid"><path fill="#ef4450" d="M20 56h160v32H20z"/><path fill="#ffd25e" d="M88 56h24v32H88z"/><path fill="none" stroke="#ffd25e" stroke-width="11" d="M100 54Q50 50 58 24 76 10 100 54 124 10 142 24 150 50 100 54z"/></g></g></svg>';
+// 画面いっぱいの演出。タップで飛ばせる
+async function party(gift,line){
+  const f=document.createElement('div');f.id='fx';
+  f.innerHTML=`<canvas aria-hidden="true"></canvas><div id="card" role="status">${gift?GIFT:STAR}<b>正解！</b><strong>${line}</strong></div>`;
+  document.body.append(f);const cv=f.firstChild,tap=new Promise(r=>f.onclick=r);
+  if(gift)setTimeout(()=>confetti(cv),calm?0:950);else confetti(cv);
+  await Promise.race([wait(gift?2700:1700),tap]);f.remove();
+}
+function rain(){
+  if(calm)return;document.getElementById('fx')?.remove();
+  const f=document.createElement('div');f.id='fx';f.className='rain';f.innerHTML='<canvas aria-hidden="true"></canvas>';
+  document.body.append(f);confetti(f.firstChild,true);setTimeout(()=>f.remove(),7000);
+}
 async function pic(g){
   if(!pics[g]){
     const r=await fetch(`h${g+1}.json`);if(!r.ok)throw Error(r.status);
@@ -113,7 +192,7 @@ async function hint(g){
 async function goal(){
   const s=await Promise.all(G.map(pic));
   $('all').innerHTML=s.map((u,g)=>`<figure><img class="pic" src="${u}" alt="ヒント${g+1}の写真"><figcaption>ヒント${g+1}</figcaption></figure>`).join('');
-  frame('goal');scrollTo(0,0);$('goalTitle').focus({preventScroll:true});
+  frame('goal');scrollTo(0,0);rain();$('goalTitle').focus({preventScroll:true});
 }
 const after=()=>{let n=cur;do n=(n+1)%N;while((got[n]||!unlocked(n))&&n!==cur);return n};
 // 読み込みに失敗しても、もう一度押せばやり直せる
@@ -130,9 +209,10 @@ $('form').onsubmit=async e=>{
   try{hit=(await Promise.all(DATA.q[cur].map(b=>open(a,b)))).find(Boolean);$('msg').textContent=hit?'正解！':'ちがいます。もう一度考えてみよう'}
   catch{$('msg').textContent='確認できませんでした。もう一度押してください'}
   busy=false;$('send').disabled=false;
-  if(!hit)return;
-  got[cur]=hit;save();const g=Math.floor(cur/3);
-  if(done(g))await guard(()=>hint(g));else{const c=cur;show(after(),`第${c+1}問 正解！次の問題です`)}
+  if(!hit){const i=$('answer');i.classList.remove('no');void i.offsetWidth;i.classList.add('no');return}
+  got[cur]=hit;save();const g=Math.floor(cur/3),full=done(g);$('answer').blur();
+  busy=true;await party(full,full?`ヒント${g+1}のプレゼントが開いた！`:`第${cur+2}問が開いた！`);busy=false;
+  if(full)await guard(()=>hint(g));else{const c=cur;show(after(),`第${c+1}問 正解！次の問題です`)}
 };
 $('reset').onclick=()=>{got=Array(N).fill(null);pics={};show(0);scrollTo(0,0)};
 $('answer').oninput=save;
@@ -140,11 +220,17 @@ async function start(s){
   if(!s?.got)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
   const ok=s?.id===DATA.id&&s.got?.length===N;
   if(!ok)return show(0);
-  got=s.got;const v=s.view,d=s.draft;show(s.cur);
+  got=s.got;if(got.some(Boolean))$('go').textContent='つづきから捜す';const v=s.view,d=s.draft;show(s.cur);
   if(!got[cur])$('answer').value=d||'';
   if(v==='goal'&&got.every(Boolean))await guard(goal);
   else if(G.includes(v)&&done(v))await guard(()=>hint(v));
 }
+// オープニング:途中でタップすると演出を飛ばす
+$('intro').onclick=()=>$('intro').classList.add('fast');
+$('go').onclick=()=>{
+  $('intro').classList.add('bye');document.querySelector('main').inert=false;
+  setTimeout(()=>$('intro').hidden=true,600);$('top').focus({preventScroll:true});
+};
 // 雪と、もみの木の景色
 $('snow').innerHTML=Array.from({length:26},(_,i)=>{const z=3+i%4*2;return `<i style="left:${i*37%100}%;width:${z}px;height:${z}px;--y:${i*53%100}%;animation-duration:${9+i*7%11}s;animation-delay:-${i*5%17}s"></i>`}).join('');
 const tree=(x,h,c)=>`<g transform="translate(${x} 100) scale(${h/100})"><path fill="#5b3a22" d="M-6-14h12V6H-6z"/><path fill="${c}" d="M0-100 24-62H12L34-36H18L42-10H-42L-18-36H-34L-12-62H-24z"/><path fill="#fffaf0" d="M0-100 12-81 0-85-12-81z"/><path fill="#ffd25e" d="m0-114 4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z"/>${[[-9,-62,'#ff5a5f'],[8,-46,'#ffd25e'],[-16,-24,'#ffd25e'],[17,-20,'#ff5a5f']].map(([a,b,f])=>`<circle cx="${a}" cy="${b}" r="4" fill="${f}"/>`).join('')}</g>`;
