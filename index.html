@@ -11,7 +11,7 @@
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--night);color:var(--snow);font:500 17px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip;position:relative}
 main{width:100%;max-width:1000px;margin:0 auto;padding:16px 16px 24px;flex:1;position:relative;z-index:1}
 h1,h2{font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;font-weight:400;line-height:1.25;margin:0}
-h1{font-size:clamp(18px,6vw,40px);text-align:center;margin-bottom:8px}
+h1{font-size:clamp(16px,5.5vw,40px);text-align:center;margin-bottom:12px;padding:6px 50px 0 0}
 h2{font-size:clamp(22px,5vw,32px)}
 p{margin:0}
 button,input{font:inherit}
@@ -38,7 +38,9 @@ button:disabled{opacity:.6}
 form{display:grid;gap:10px}
 input{width:100%;min-height:54px;padding:10px 16px;border:3px solid var(--gold);border-radius:14px;background:var(--snow);color:#172b22;font-size:19px}
 input::placeholder{color:#5d6b63}
-#msg{min-height:1.6em;font-weight:900}
+#msg{font-weight:900}#msg:not(:empty){background:var(--gold);color:#3a2600;border-radius:12px;padding:8px 14px}
+#sound{position:absolute;top:10px;right:14px;z-index:11;width:44px;min-height:44px;padding:0;display:grid;place-items:center;background:var(--deep);border:2px solid var(--gold);color:var(--gold)}
+#sound svg{width:24px}#sound .off,#sound[aria-pressed=false] .on{display:none}#sound[aria-pressed=false] .off{display:inline}
 .center{text-align:center;display:grid;gap:16px;justify-items:center}
 .center .pic{max-width:760px}
 #all{display:grid;gap:20px;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
@@ -49,7 +51,7 @@ figure{margin:0}figcaption{font-weight:900;padding-top:6px}
 #snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.55;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(30px,105vh)}}
 @media(prefers-reduced-motion:reduce){#snow i{animation:none;top:var(--y)}}
-@media(min-width:760px){#play{grid-template-columns:1fr 1fr;align-items:center;gap:28px}#photo{max-height:58vh}}
+@media(min-width:760px){h1{padding:0 60px}#play{grid-template-columns:1fr 1fr;align-items:center;gap:28px}#photo{max-height:58vh}}
 /* オープニング */
 #intro{position:fixed;inset:0;z-index:10;overflow:hidden;background:linear-gradient(#04172b,#0c3b2e 75%);display:grid;grid-template-rows:46% 1fr;justify-items:center;text-align:center;transition:opacity .6s,transform .6s}
 #intro.bye{opacity:0;transform:scale(1.15);pointer-events:none}
@@ -87,6 +89,7 @@ figure{margin:0}figcaption{font-weight:900;padding-top:6px}
 @media(prefers-reduced-motion:reduce){#intro *,#fx *,.no,.pic{animation-duration:.01s!important;animation-delay:0s!important}#sleigh{display:none}}
 </style></head><body>
 <div id="snow" aria-hidden="true"></div>
+<button id="sound" type="button" aria-pressed="true" aria-label="音"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="off" d="m16 9 6 6M22 9l-6 6"/></svg></button>
 <div id="intro" role="dialog" aria-label="オープニング"><div id="moon"></div>
 <svg id="sleigh" viewBox="0 0 460 190" aria-hidden="true"><defs><g id="deer"><path fill="none" stroke="#6b3f22" stroke-width="8" stroke-linecap="round" d="M20 72 2 98M30 74 20 104M72 72 92 92M64 74 74 102"/><ellipse cx="46" cy="60" rx="36" ry="18" fill="#a4683a"/><path fill="#a4683a" d="M66 58 80 18 98 24 80 66z"/><ellipse cx="96" cy="20" rx="18" ry="11" fill="#a4683a"/><path fill="none" stroke="#e9cf9c" stroke-width="4" stroke-linecap="round" d="M88 10 82-14M84-4 72-10M94 8 98-14M97-6 108-12"/><circle cx="114" cy="19" r="5" fill="#ff4148"/><circle cx="99" cy="16" r="2.4" fill="#25130a"/><path stroke="#d92b35" stroke-width="6" d="M70 46 88 52"/></g></defs>
 <path fill="none" stroke="#ffd25e" stroke-width="3" d="M168 108Q250 100 420 78"/><use href="#deer" x="220" y="42"/><use href="#deer" x="338" y="22"/>
@@ -101,14 +104,15 @@ figure{margin:0}figcaption{font-weight:900;padding-top:6px}
 <div id="game"><nav id="sets" aria-label="問題をえらぶ"></nav>
 <div id="play"><img id="photo" class="pic" alt="">
 <form id="form"><h2 id="title"></h2><p>写真の赤丸部分の名称は？1問正解するとセットの次の問題へ。3問とけたら、鍵の隠し場所のヒントが1枚もらえます。</p>
+<p id="msg" role="status"></p>
 <input id="answer" aria-label="赤丸部分の名称" placeholder="名称を入力" autocomplete="off" enterkeyhint="done">
-<button id="send">答える</button><p id="msg" role="status"></p></form></div>
+<button id="send">答える</button></form></div>
 <div id="hint" class="center" hidden><h2 id="hintTitle" tabindex="-1"></h2><p>矢印の先に注目！鍵の隠し場所のヒントです。</p><img id="hintPic" class="pic" alt=""><button id="next"></button></div></div>
 <div id="goal" class="center" hidden><h2 id="goalTitle" tabindex="-1">全問正解！メリークリスマス！</h2><p>3枚のヒント写真の、矢印の先を捜して鍵を見つけよう。</p><div id="all"></div><button class="sub" id="reset">最初からやり直す</button></div>
 </main>
 <svg id="scene" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
 <script>{
-const DATA={"id":"67phyxrp","q":[[["nzaDDw7qdizcrbTeNXMSxg==","xMdwnzvvkTKh1tPP","KOiXAIC114RSURc8PE/ICBdZxwPqIm98XnkhGQe37X1+vECaT5U44w=="],["6l8ra2yWQgorJ6XM7TTKVQ==","ozR2G6oPw3QBb8uI","9vY7nlyjIbMtd8MI4OyfIeNc6FUn6SbB0N1gcxYCtjTUKjMnAmCvuA=="]],[["wvgxWS3ztEC0XaArbEiUsQ==","/yggIb1q0fZJNIlY","Zh17VLjnyOof7lu0Pxw5SYSHZFFzvvP+EInqEVJQSFdhaXklgmnzuQ=="],["gUD3BBmPBnaM5b+lg4ajWg==","sM+EHqirNNGQZvBr","/jKk7aaAA/Q9yxt2pc5PWjjn6xNl3OFmel5NWVhs+vzLv5TKb65e/g=="],["7xkZzIyTB/osypBw60sspg==","hPmTpBYtN1iORfDS","4l+XXinIYQULyLtQZPKW/w7nHwJuJUCY79UBWee5ASEmhy8HBbzlfQ=="],["vCUtww9LTgdzjeVbtLG33g==","nuIIgdpRlRXik89a","wboqp+Emtluq8KyY1nO9rmq/nsj08LgEImJ+/6ZES1Tddc+Fu5Y/lg=="],["SViz/fkg4RD166AZFK6BTA==","2uxBjQu1hDVxRKfN","6OASNDavjFnyNqT6fB5sM4rLOQ4mEwTmr38TWGANc9ypv96klsERHQ=="],["GMYptZlNZNSuJ8R5bAzvDQ==","BanaDOSB29Eqnvku","xNalr5+iAm+d1CM3onkmbVvCKHVVcqOZJVcJDGRALIbbpPaVkfs5Hw=="],["Rh+ryiaxJDfNZ6OSIja+Iw==","f6iC/w4fJyY4WVs4","aJkZKHdSCs/yaPZOgwdcFpC7wmH9VemE206cUBPr84hwMOZmPc/XaA=="],["cplBrslV1vWY0hUIMfCAMQ==","wsM76fzR3EnDoDf+","1F/nvgA+QMAghUawjhJgtyCjBBFXpMp7z5/Ebv6gDIe4UlNmogswWA=="],["j6ad0o2SSRBd1m7BnBnr7w==","Nb9QLqF3EA6P9EiL","uFLjNDi9Zs1AhkUBibGSPF6GNeqASGem4dCtRw2rrm2YFbWNB/iUog=="],["Ap/rGwg4R1XLXdN/yNXOPA==","DSCRJMruiWNfb9u2","8Q+p2f/NHWvL8lxttSk1KpyLUpzXCSJyXk9ifYk7H+jlSX6V09VOcw=="]],[["JkTMIBpZkRHHam/M3NGbvw==","gJxvATSu4WmjJZOI","CSQ9fIg8Nuk7qR8bSkNbMbhvxwwcurA3e13/f2E5KnJAGT5FBN1kuA=="],["qxubeM8mtAMf4eZqs6bwkA==","/TGwgWvtRMcZBAQ9","t+UrsDjtlMDN1Fi/zjYVEgI00QV5mi1dKwhq3g3VJvUyWKOfafWWOQ=="]],[["Yln/F/Nud8XsbLdVYHTjqQ==","xbVW4yM2LnZaQ+Pu","g+Lf7rfDN6KqwPbaGD6nz6TQoSl7wlKUqK83kayvniTlp+FsYBI8pA=="],["65fcLPu+Jq7O82xh0/ZeRw==","Omuclxy7M0WlL5yL","kcEQWOE8hiz27Q6a3+qtHexSTotigsPiS5i8bXFDtDUghLBrMTSEsA=="]],[["I4Ra+6sT+3ieet1npSvZtg==","lHRf4xCfdleQTM/7","M1Oh49HggX3mTOxnp17wzEeqhSEzXt6eZwQHj+Ls+xbIoehctlaGGA=="],["YwMn6gah97/MG+OUB6MtFA==","A9iT+YfKschpNIH3","yS4M0K1fD1MY6ZSVS6185p3VkVsm15lDRN4k5spIKUJrtk1S4hujrw=="],["hKvtzaMAoySePBBSI7669w==","W7ykykFrCRySN1Qa","lyR5o9qVdagbXfTiPJk5mUoRkUjbORDCWqa8Pd7dh0F4hrgmgHSmeg=="],["x3CDXP56I4vib4fsEpgRZA==","xXANW82f70sCpRTu","wSXq1GNXxBjqO06rd9Cx4r6Qt+02rD9Z8SNeyVjt9IXZ+K1GYLhT6A=="],["WVji3jPa1qriZvVAKqJ6dQ==","rZspNWE4ehJVPva1","1l0J1tKXxmnUdS79ljp0jCi9xZU0w1zxn6inx6juyGp3zB8fF5XG7w=="],["9HN+xjzjBdImsPrJnlWbfg==","8BTzYyoVgFCHwOjA","KOJUJKSLW76B61TcmqLjz5FpTNHgfVPwsGxJ6UE0GlyK0miei/Z+PQ=="],["oIzuOhulO7bquHALdVM31A==","6CBCJ9ZuyOqYeeWq","zqjIuGFttuThQq+bpNJu8b8M+/kGlJ2n3EqCXnQ20rQsUlb/Xj0RaA=="]],[["A9XHM4yHnW3tl4zSw+3ZDA==","zxg5mvmRG4MqF6CQ","wYXWEcFy/rHOhnRy/gRyrqsb9n+m35YL1EN9It9aMKqRXdCrnx4wcw=="],["M4qrLpNE3akKb+m7rbysvw==","ZqPjaSjrjeSO+51y","e0n88OvThX+Q4puGxAQodNJqhFYe4grxYJgKQRjuzcKo9AG4tg3bKA=="],["Kz9QYH+AIQofDgTWIGt2Sg==","zTIRWNLcfZQtptnO","LI/ZCEP2pepahmsGzCjMtzh2zLF3sGgVjTplzRE0B1vI2BqznO4RQg=="]],[["1cNHy6YNpwXOd73I24W01g==","x2tXOM3A94HLoEQB","hUtZ/OcUcfITWYbmhhXQ+2xlxSxoF8SDk5ryD4Mo6EbtWQQEC0ZCoQ=="]],[["6mfQPtsYl5AvDMKFLnx5iw==","7nscijTJ1grPnNzq","33B7jnLJTa8MVUQY7DRenYb+ulCY2lBT6OateacCCU+jPbig8/adeQ=="],["S/bUHwQKJvLK2429nlrFFg==","3csZnoEARMy+jSv5","4J24jPAjoHZ25u38cfuIxA2O2mfGChkjqYde5MkSEENPDAen2FrxZQ=="],["mEmkab40rjpUGWUk+R3h7A==","7pkmqkcP7LGpqVuj","wCNwt0KugklGPLJhZ+KUxIPPfGPb8Z1NxUSJcqajo+Vzde+zTuoW4Q=="]],[["iRfsqxxOUYWhx3dZMmPAvA==","GyOsPDaaTPhL6sPT","SQp2I0UGGLxoitvcL7L2ICpfc+lYvRzyZa2QpdRZsgO0Zq8TUtvIuA=="]]]};
+const DATA={"id":"67phyxrp","q":[[["Iz1HXf4JsCTRv5ynlAkBsA==","s6QCXA6DrF4TAw3C","SugPixWwMebj2RblsYiY3D/tMcN7RNQu/EN5UE2aWCnIyrvAP4NQLQ=="],["fxXAPqHawbr/Woqgv2UvYA==","4VwpPCxNoUiivzd2","WTzT62SQ5XZfnfblJ7YAbQQlZ7XWQkgbNRUrPAuSxNHdwuQ43ubodA=="]],[["RhQ3V972DrVXb/qdDXJoFw==","RvLDtBaWlCwFe8xU","JxMrJzxJga8N5hdS9shUnh7qqIQFuXNdPVNFvZ+vJmYb+Jgsy13ozQ=="],["zIhPgevJjhA6irgdPVS7Gg==","s+5afsQ9eurI2Tjy","Kal62UxNqkqAy3N4KvpPYc5ffew7+LdV1jgm404BsuC2CN9fB2KuEg=="],["81R9zfQpf+vv3PHbN2cWLw==","muDoQZ0VcM7KaBB8","Z6FBBN9fD3TPDQJcf5DVwKzIc6/fbOCczZj3GsPtOmF0lfKs/RmpoQ=="],["FhwQ7Pj7cQ3tcv1yVnlIvg==","aGL9MavgPOWnghtp","lg47fCcNts9y2QNO6WMKPNX5yPhlW+dAb9yyvpLvnUYsTq62baPTEQ=="],["knK9tkwmqr+jKsv88dyuKw==","qfcao3w9rTSYCEiM","YIy+hy3Rlj6AiTeN1zL0UgR8E3P5ATJ/H6WsLj8WDtt1Iw2J1i1IBg=="],["wKMwOk/8zZ7cWEvdcN7vqw==","5uUajbQUlgLmDZiS","oMyzLjrDkK8L3daPTlIFTfuZCxMhoEWx+BBFOIUF0DotkTJQ5PkkFQ=="],["1rKetKFBwvWpmkZap4ZbzA==","k1oDtc7H6o/NSber","OGN72EvTPIg4o9n3VVQrbD+8Sy7bs2n0xKiwwrpnfEkIZ+TZBMQMsA=="],["YQjXynO9OR8DTLf6J9ARhg==","I/1/1E55VR0M9YYL","sw++QUECY1kwaeamDk66cuCRSer6a01yAAXjp8AfC0390PRdlJcSUA=="],["10JG6gP9fkfNEQX1wXPQXA==","5T/veFJLeeYggCOl","euwCdd0k2MEIrA48wa/bpKe+yv8wZ348eP1NO0FuL9YonD75llhtxw=="],["7LUkJP1HdnJ7LHJFNmzqDg==","K0yRCydFC4wf4j+q","eLtTbgzJ73EFTG/4gz88L3QEW0CkhnOqqz4R+/9vlINaZCC5jZn+pg=="]],[["Ntx5OdZ7IQvBzuWxEyaaiQ==","Yv0Yb8amF+bxiaLZ","zfh6A6ayYOWPZa9HklaxhYOK4mKOBUcPt4kWIvp2i0GZ7s8NOefmww=="],["rhMHV9BcQVOIlUF5mV6/TA==","hnQUbadX5vuEkm0s","OQU01+42R3IrwjGl9JojWTM5AmhB5X/QszNzRf6Q51ihVgUieYfvAw=="]],[["w4uaWtsjeXsI8AHhTHN+kw==","anX4qo6k6TkEmMkd","JDPth8O8OwIu2/QSxiWiVi8HedwEjeZsQHMBcJw631ZchSjGfjxDSA=="],["QM2Rbjrzkxwt+0C4e5iMbQ==","atPJ9ZD49B2tG0Fu","ICnpYBFwmhfl+cZKF5dSAB6EUis17D3IhBzpRKtj/b2f7d96FLwYaQ=="]],[["5jMBCfxzxl8YNObOiXw7xg==","6sruEtiKFLdROZkJ","tGSvjDQ1Lx8Ax26vQldlDY976yRZktaJqeh/eixopgxGmiDsumW06w=="],["62tGTY33uCxPN1NcutHsWA==","75Am1WW3G37F2MJa","dGbcPT2MQn6AdY7EZvVYUu3pbAJzsd5IQmv9IvGxQcBkshuq6Av0/g=="],["4OFjUzhgF6sCohysCnIn7g==","3ejI3dRE2WhSPoNE","UzqxpAPYGn6S8/nA7+5x53WhLe32rw0SV30ZnBYX7toL+k125GzNew=="],["aRqrbgDx3qVYRwyOnYDfPA==","zMTxfh0rHV0BP2zz","+CT9aoZXM4I0AfjoenFSUjBEU5lSpPDOF9hqmHPAOD3KtVsbY8Ex2A=="],["kcvjsO/f21ImGp94kIMiyA==","Eob1hIseeijzPyc0","IV/FajjvzObhjwKti6lZYekA1gIpNnyNzz8/3zdc+Og5iOE18tTEgw=="],["0lZ5+tfTZQ15by6Ifly0+A==","5R1iB8fvNm3VCwxx","rwKg249EQ679XfMyqsoDmgk3w6hyhA1zJJNN2BbvVSP4dr5ZLTjEwA=="],["AAxx0XrO9BELNdpdHzeLbQ==","fsyJwm9KtZiiG+B5","EnnaPLgcX4Bb3fEOriCVxEOhMu9aHA/1j3wqS/aWXJOjTR4//c+5jw=="]],[["Xr785UHAw8FSjoinjHDYFw==","MTmKdykW6VCbeJDv","3BKgvgqkuPzVi4jlzlUT8HxSHsXNbhxQW0MLkBbq1iaLIhMpeZmVvQ=="],["j8A5DvpiMmglkC7TuoAyuA==","vuYBa1det0AjnGMz","GrddbZpQthNrui6G9pfnZ7KtO3A7o5wusHTGs5qFsMKL5EIim3ozxw=="],["JPHJTw8sL6CeCYlmb3cKdA==","YoC9AYQCrTpq5LcD","nFUiw9kcaHZkKHPizYiEY/VrBcai3ik+CNk6fEzVjY2FcWPbXqA6Sg=="]],[["wLqVRvF3qR716Y5TvichCw==","wuzzJfkHlNqyISK+","Ou7PNZWghe+IvXwWKxsUU27ckiZfhTc3OIIX9/Njb1yKIUIFriWkew=="]],[["BAVVKS7xQWum8W2+FyqWdg==","KI/xLpxbjr2wVmV5","dvjpofq4D2nzLcj+E3ityd0Evc+8pHrofEQt35114H5C3chc53uiEw=="],["Td3xn1eay+WeqvihqIyzQA==","GQ4jDfOiFQQ+iR5I","0ybGQ8h0UE2/ib4s7R8KyZCTy77uLuRuuX9X2jbpSGnb9xm3LnZjBg=="],["FHnQFuG7ytpeAaHS5k3Jow==","cGokgMTqjWykG5ti","haE3pWJSnROeGDkhyAqIISX7T46OrsPAi9kuMCMb0vUT3t79dwIZ/A=="]],[["DjBcEhY8spIf0/kM/CWB/g==","RrbLixegGx6wYINg","6Kme+tI38vPO5/AG/YhMhHPUBHsDBIuh/Z2ySBhEd3H1W11lf6ER9Q=="]]],"near":{"7":[["wATMMxlRnRJIcXosKyRYiQ==","W3Ohwd9EzPIh5h+b","9CTE77ULs+ZqBUxDl3ea7A7PYYCvQHHatZxoTw7qxFQF7tKEAM+FOoAdMuKzjk33mVjg9HFOr/Zv+EjhwLkmwEyrKw=="],["iInpsNps7EXKfp1EniLRJQ==","IJkyO4EF/moAzdd9","bwJlqzsh66e058C0jD4wH0PWoqnq1h+tfn1do/xAMDEoNySlk+pv1hCb/7FcsjxvcJduNqnwoSWRFCz/Hzxd0O1w4A=="],["3KJaiKeKlBHmIN26njYMgA==","JH8rvGFuuZWnomme","qHohXZ46KJxAV4Db6F7jvP+3MjfbhmvcIaThPeYJJ1GNcmzeoh+MM8DBq8xzb8WM0D0L7Y2azjMNP3iDstFNV1tmWQ=="],["M3wLy0kY5akwS0/lX0WDzA==","CTSUAjGWs+FPxKBe","5DnpRxNCArjRoUmt5BYToN2uwq8Sm/bLy1gqgS8mJpJC77dapkEXD7WGGg6rpCSmQHPHTrHhw8sTZcpHdqgw26AjZg=="],["eocf06LhYdcbABXpJ2Lhjw==","jmByzJ1XyeQ+3d0d","0ZsvH4qwIz4iueQWeVbLdDEevn5GCkjNLqewsGhNkGtcCm+qLRR2PSlXMzWprQ4CyF55aSjidsf89D9givK6Pg00Hw=="]]},"tips":{"8":{"after":6,"box":["aBno3FNFfH2oOSfzzB/caQ==","hoCMmNzMqHnYUA1E","6C2B2MwjQtuk2tpT6MDjGQQ092sB/elPa0Vp286AWF4aR2tTwfJPtrJk9Adb9GdhGkrlHYlcON5E22OKZDrq9Qo0JdEIu+M38A=="]}}};
 /*shared*/
 const b64=u=>btoa(String.fromCharCode(...u));
 // 全角半角・空白・カタカナひらがなの違いは同じ答えとして扱う
@@ -117,12 +121,12 @@ const keyOf=async(secret,salt)=>{
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:60000},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 };
-/*shared*/
 const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const open=async(secret,box)=>{
   const [salt,iv,ct]=box.map(un),key=await keyOf(secret,salt);
   try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct))}catch{return null}
 };
+/*shared*/
 const $=i=>document.getElementById(i),N=DATA.q.length,G=[0,1,2],KEY='nazotoki';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let got=Array(N).fill(null),cur=0,view='q',busy=false,pics={};
@@ -139,9 +143,41 @@ function frame(v){
 }
 function show(i,msg=''){
   cur=i;$('photo').src=`p${i+1}.jpg`;$('photo').alt=`第${i+1}問の写真`;$('title').textContent=`第${i+1}問`;
-  $('answer').value='';$('answer').disabled=$('send').disabled=!!got[i];$('msg').textContent=msg||(got[i]?'この問題は正解ずみです':'');
+  $('answer').classList.remove('no');  $('answer').value='';$('answer').disabled=$('send').disabled=!!got[i];$('msg').textContent=msg||(got[i]?'この問題は正解ずみです':'');
   frame('q');
 }
+// 音はすべてその場で合成する(音声ファイルなし)
+let mute=false,ac,out;try{mute=localStorage.getItem('nazotoki-mute')==='1'}catch{}
+function audio(){
+  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();out=ac.createGain();out.gain.value=mute?0:.5;
+    const c=ac.createDynamicsCompressor();out.connect(c);c.connect(ac.destination)}
+  if(ac.state!=='running')ac.resume().catch(()=>{});return ac;
+}
+// ベル風の音:f=高さ, at=何秒後, len=長さ
+function bell(f,at,len=.9,vol=.3){
+  for(const [m,v] of [[1,1],[2,.45],[3.01,.22],[5.4,.1]]){
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+.05+at;o.frequency.value=f*m;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+len/Math.sqrt(m));
+    o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.05);
+  }
+}
+// そりの鈴「シャン」
+function jingle(at,vol=.07){for(let i=0;i<7;i++)bell(3300+i*410+Math.random()*160,at+Math.random()*.03,.2,vol*(1-i*.09))}
+const note=n=>440*2**((n-69)/12);
+const SONG=[[76,0],[76,1],[76,2],[76,4],[76,5],[76,6],[76,8],[79,9],[72,10],[74,11.5],[76,12]]; // ジングルベル
+const sounds={
+  open(){for(let i=0;i<16;i++)jingle(i*.23,i%2?.04:.08);SONG.forEach(([n,b])=>bell(note(n),b*.23,1,.22))},
+  bells(){for(let i=0;i<6;i++)jingle(i*.2,i%2?.04:.08)},
+  ok(){[72,76,79,84].forEach((n,i)=>bell(note(n),i*.11,1.1,.28));jingle(.44)},
+  gift(){for(let i=0;i<8;i++)jingle(i*.11,.05);[72,76,79,84,79,84,88].forEach((n,i)=>bell(note(n),.95+i*.13,i===6?1.8:.9,.27));[72,76,79].forEach(n=>bell(note(n),1.73,1.8,.14))},
+};
+function play(k){if(mute)return;try{if(audio())sounds[k]()}catch{}}
+const drawSound=()=>$('sound').setAttribute('aria-pressed',String(!mute));
+$('sound').onclick=()=>{
+  mute=!mute;try{localStorage.setItem('nazotoki-mute',mute?'1':'0')}catch{}
+  if(out)out.gain.value=mute?0:.5;drawSound();play('bells');
+};
+drawSound();
 // 紙吹雪。rain=true なら上から降り、false なら中央からはじける
 function confetti(cv,rain){
   if(calm)return;
@@ -167,6 +203,7 @@ const GIFT='<svg viewBox="0 0 200 190"><g class="shine" fill="#ffe9a8">'+Array.f
 async function party(gift,line){
   const f=document.createElement('div');f.id='fx';
   f.innerHTML=`<canvas aria-hidden="true"></canvas><div id="card" role="status">${gift?GIFT:STAR}<b>正解！</b><strong>${line}</strong></div>`;
+  play(gift?'gift':'ok');
   document.body.append(f);const cv=f.firstChild,tap=new Promise(r=>f.onclick=r);
   if(gift)setTimeout(()=>confetti(cv),calm?0:950);else confetti(cv);
   await Promise.race([wait(gift?2700:1700),tap]);f.remove();
@@ -192,7 +229,7 @@ async function hint(g){
 async function goal(){
   const s=await Promise.all(G.map(pic));
   $('all').innerHTML=s.map((u,g)=>`<figure><img class="pic" src="${u}" alt="ヒント${g+1}の写真"><figcaption>ヒント${g+1}</figcaption></figure>`).join('');
-  frame('goal');scrollTo(0,0);rain();$('goalTitle').focus({preventScroll:true});
+  frame('goal');scrollTo(0,0);rain();play('open');$('goalTitle').focus({preventScroll:true});
 }
 const after=()=>{let n=cur;do n=(n+1)%N;while((got[n]||!unlocked(n))&&n!==cur);return n};
 // 読み込みに失敗しても、もう一度押せばやり直せる
@@ -202,11 +239,17 @@ $('sets').onclick=e=>{
   if(b.dataset.g)guard(()=>hint(+b.dataset.g));else show(+b.dataset.n);
 };
 $('next').onclick=()=>got.every(Boolean)?guard(goal):show(got[cur]?after():cur);
+// まちがえたときの文:惜しい答え → 専用の文、ヒントのある問題 → ヒント
+async function miss(i,a){
+  for(const b of DATA.near[i]||[]){const s=await open(a,b);if(s)return s}
+  const t=DATA.tips[i],s=t&&got[t.after]&&await open(got[t.after],t.box);
+  return s?'ちがいます。'+s:'ちがいます。もう一度考えてみよう';
+}
 $('form').onsubmit=async e=>{
   e.preventDefault();const a=norm($('answer').value);if(busy||got[cur])return;
   if(!a){$('msg').textContent='名称を入力してください';return}
-  busy=true;$('send').disabled=true;$('msg').textContent='確認中…';let hit;
-  try{hit=(await Promise.all(DATA.q[cur].map(b=>open(a,b)))).find(Boolean);$('msg').textContent=hit?'正解！':'ちがいます。もう一度考えてみよう'}
+  busy=true;$('send').disabled=true;$('msg').textContent='確認中…';let hit;audio(); // 押した瞬間に音の準備(iPhone対策)
+  try{hit=(await Promise.all(DATA.q[cur].map(b=>open(a,b)))).find(Boolean);$('msg').textContent=hit?'正解！':await miss(cur,a)}
   catch{$('msg').textContent='確認できませんでした。もう一度押してください'}
   busy=false;$('send').disabled=false;
   if(!hit){const i=$('answer');i.classList.remove('no');void i.offsetWidth;i.classList.add('no');return}
@@ -228,6 +271,7 @@ async function start(s){
 // オープニング:途中でタップすると演出を飛ばす
 $('intro').onclick=()=>$('intro').classList.add('fast');
 $('go').onclick=()=>{
+  play('open');
   $('intro').classList.add('bye');document.querySelector('main').inert=false;
   setTimeout(()=>$('intro').hidden=true,600);$('top').focus({preventScroll:true});
 };
