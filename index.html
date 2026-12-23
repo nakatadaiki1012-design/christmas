@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サンタがなくした鍵を捜そう</title>
+<meta name="claude:search" content="クリスマスの謎解きゲーム。9枚の写真の赤丸部分の名称を当て、3問1セットを解くごとに、サンタがなくした鍵の隠し場所のヒント写真が出る。3つのセットは好きな順に進められる。雪の夜とツリー、オーナメントのデザイン。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;900&display=swap">
+<style>
+:root{color-scheme:dark;--night:#0c3b2e;--deep:#072a20;--red:#d92b35;--gold:#ffd25e;--snow:#fffaf0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--night);color:var(--snow);font:500 17px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip;position:relative}
+main{width:100%;max-width:1000px;margin:0 auto;padding:16px 16px 24px;flex:1;position:relative;z-index:1}
+h1,h2{font-family:"Mochiy Pop One","Zen Maru Gothic",sans-serif;font-weight:400;line-height:1.25;margin:0}
+h1{font-size:clamp(18px,6vw,40px);text-align:center;margin-bottom:8px}
+h2{font-size:clamp(22px,5vw,32px)}
+p{margin:0}
+button,input{font:inherit}
+button{min-height:48px;border:0;border-radius:999px;padding:8px 24px;background:var(--red);color:#fff;font-weight:900;cursor:pointer}
+button:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[tabindex='-1']:focus{outline:none}#play p,.center p{text-wrap:pretty}
+/* オーナメント */
+#sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:640px;margin:0 auto 16px}
+.balls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--gold)}
+.balls button{min-height:54px;padding:0;background:none;display:grid;justify-items:center;border-radius:8px;opacity:1}
+.balls button::before{content:"";width:2px;height:10px;background:var(--gold)}
+.balls span{width:min(34px,94%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--red);box-shadow:inset 5px 5px 0 #ffffff2e;border:2px solid transparent}
+.balls button:disabled{cursor:not-allowed}
+.balls :disabled span{background:#29493d;color:#a9beb4;box-shadow:none}
+.balls .ok span{background:var(--gold);color:#3a2600}
+.balls [aria-current=true] span{border-color:#fff;outline:2px solid #fff}
+.gift{width:100%;border-radius:10px;padding:6px 4px;font-size:15px;background:var(--deep);border-top:5px solid var(--red);line-height:1.35}
+.gift:disabled{opacity:1}
+.gift.on{background:var(--gold);color:#3a2600}
+#play{display:grid;gap:16px}
+.pic{display:block;width:100%;border-radius:14px;border:5px solid var(--snow);background:var(--deep)}
+#photo{max-height:42vh;object-fit:contain}
+form{display:grid;gap:10px}
+input{width:100%;min-height:54px;padding:10px 16px;border:3px solid var(--gold);border-radius:14px;background:var(--snow);color:#172b22;font-size:19px}
+input::placeholder{color:#5d6b63}
+#msg{min-height:1.6em;font-weight:900}
+.center{text-align:center;display:grid;gap:16px;justify-items:center}
+.center .pic{max-width:760px}
+#all{display:grid;gap:20px;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+figure{margin:0}figcaption{font-weight:900;padding-top:6px}
+.sub{background:var(--deep);border:2px solid var(--snow)}
+#scene{display:block;width:100%;height:110px;flex:none}
+#snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media(prefers-reduced-motion:reduce){#snow i{animation:none;top:var(--y)}}
+@media(min-width:760px){#play{grid-template-columns:1fr 1fr;align-items:center;gap:28px}#photo{max-height:58vh}}
+</style></head><body>
+<div id="snow" aria-hidden="true"></div>
+<main>
+<h1 id="top" tabindex="-1">サンタがなくした鍵を捜そう</h1>
+<div id="game"><nav id="sets" aria-label="問題をえらぶ"></nav>
+<div id="play"><img id="photo" class="pic" alt="">
+<form id="form"><h2 id="title"></h2><p>写真の赤丸部分の名称は？1問正解するとセットの次の問題へ。3問とけたら、鍵の隠し場所のヒントが1枚もらえます。</p>
+<input id="answer" aria-label="赤丸部分の名称" placeholder="名称を入力" autocomplete="off" enterkeyhint="done">
+<button id="send">答える</button><p id="msg" role="status"></p></form></div>
+<div id="hint" class="center" hidden><h2 id="hintTitle" tabindex="-1"></h2><p>矢印の先に注目！鍵の隠し場所のヒントです。</p><img id="hintPic" class="pic" alt=""><button id="next"></button></div></div>
+<div id="goal" class="center" hidden><h2 id="goalTitle" tabindex="-1">全問正解！メリークリスマス！</h2><p>3枚のヒント写真の、矢印の先を捜して鍵を見つけよう。</p><div id="all"></div><button class="sub" id="reset">最初からやり直す</button></div>
+</main>
+<svg id="scene" viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<script>{
+const DATA={"id":"67phyxrp","q":[[["nzaDDw7qdizcrbTeNXMSxg==","xMdwnzvvkTKh1tPP","KOiXAIC114RSURc8PE/ICBdZxwPqIm98XnkhGQe37X1+vECaT5U44w=="],["6l8ra2yWQgorJ6XM7TTKVQ==","ozR2G6oPw3QBb8uI","9vY7nlyjIbMtd8MI4OyfIeNc6FUn6SbB0N1gcxYCtjTUKjMnAmCvuA=="]],[["wvgxWS3ztEC0XaArbEiUsQ==","/yggIb1q0fZJNIlY","Zh17VLjnyOof7lu0Pxw5SYSHZFFzvvP+EInqEVJQSFdhaXklgmnzuQ=="],["gUD3BBmPBnaM5b+lg4ajWg==","sM+EHqirNNGQZvBr","/jKk7aaAA/Q9yxt2pc5PWjjn6xNl3OFmel5NWVhs+vzLv5TKb65e/g=="],["7xkZzIyTB/osypBw60sspg==","hPmTpBYtN1iORfDS","4l+XXinIYQULyLtQZPKW/w7nHwJuJUCY79UBWee5ASEmhy8HBbzlfQ=="],["vCUtww9LTgdzjeVbtLG33g==","nuIIgdpRlRXik89a","wboqp+Emtluq8KyY1nO9rmq/nsj08LgEImJ+/6ZES1Tddc+Fu5Y/lg=="],["SViz/fkg4RD166AZFK6BTA==","2uxBjQu1hDVxRKfN","6OASNDavjFnyNqT6fB5sM4rLOQ4mEwTmr38TWGANc9ypv96klsERHQ=="],["GMYptZlNZNSuJ8R5bAzvDQ==","BanaDOSB29Eqnvku","xNalr5+iAm+d1CM3onkmbVvCKHVVcqOZJVcJDGRALIbbpPaVkfs5Hw=="],["Rh+ryiaxJDfNZ6OSIja+Iw==","f6iC/w4fJyY4WVs4","aJkZKHdSCs/yaPZOgwdcFpC7wmH9VemE206cUBPr84hwMOZmPc/XaA=="],["cplBrslV1vWY0hUIMfCAMQ==","wsM76fzR3EnDoDf+","1F/nvgA+QMAghUawjhJgtyCjBBFXpMp7z5/Ebv6gDIe4UlNmogswWA=="],["j6ad0o2SSRBd1m7BnBnr7w==","Nb9QLqF3EA6P9EiL","uFLjNDi9Zs1AhkUBibGSPF6GNeqASGem4dCtRw2rrm2YFbWNB/iUog=="],["Ap/rGwg4R1XLXdN/yNXOPA==","DSCRJMruiWNfb9u2","8Q+p2f/NHWvL8lxttSk1KpyLUpzXCSJyXk9ifYk7H+jlSX6V09VOcw=="]],[["JkTMIBpZkRHHam/M3NGbvw==","gJxvATSu4WmjJZOI","CSQ9fIg8Nuk7qR8bSkNbMbhvxwwcurA3e13/f2E5KnJAGT5FBN1kuA=="],["qxubeM8mtAMf4eZqs6bwkA==","/TGwgWvtRMcZBAQ9","t+UrsDjtlMDN1Fi/zjYVEgI00QV5mi1dKwhq3g3VJvUyWKOfafWWOQ=="]],[["Yln/F/Nud8XsbLdVYHTjqQ==","xbVW4yM2LnZaQ+Pu","g+Lf7rfDN6KqwPbaGD6nz6TQoSl7wlKUqK83kayvniTlp+FsYBI8pA=="],["65fcLPu+Jq7O82xh0/ZeRw==","Omuclxy7M0WlL5yL","kcEQWOE8hiz27Q6a3+qtHexSTotigsPiS5i8bXFDtDUghLBrMTSEsA=="]],[["I4Ra+6sT+3ieet1npSvZtg==","lHRf4xCfdleQTM/7","M1Oh49HggX3mTOxnp17wzEeqhSEzXt6eZwQHj+Ls+xbIoehctlaGGA=="],["YwMn6gah97/MG+OUB6MtFA==","A9iT+YfKschpNIH3","yS4M0K1fD1MY6ZSVS6185p3VkVsm15lDRN4k5spIKUJrtk1S4hujrw=="],["hKvtzaMAoySePBBSI7669w==","W7ykykFrCRySN1Qa","lyR5o9qVdagbXfTiPJk5mUoRkUjbORDCWqa8Pd7dh0F4hrgmgHSmeg=="],["x3CDXP56I4vib4fsEpgRZA==","xXANW82f70sCpRTu","wSXq1GNXxBjqO06rd9Cx4r6Qt+02rD9Z8SNeyVjt9IXZ+K1GYLhT6A=="],["WVji3jPa1qriZvVAKqJ6dQ==","rZspNWE4ehJVPva1","1l0J1tKXxmnUdS79ljp0jCi9xZU0w1zxn6inx6juyGp3zB8fF5XG7w=="],["9HN+xjzjBdImsPrJnlWbfg==","8BTzYyoVgFCHwOjA","KOJUJKSLW76B61TcmqLjz5FpTNHgfVPwsGxJ6UE0GlyK0miei/Z+PQ=="],["oIzuOhulO7bquHALdVM31A==","6CBCJ9ZuyOqYeeWq","zqjIuGFttuThQq+bpNJu8b8M+/kGlJ2n3EqCXnQ20rQsUlb/Xj0RaA=="]],[["A9XHM4yHnW3tl4zSw+3ZDA==","zxg5mvmRG4MqF6CQ","wYXWEcFy/rHOhnRy/gRyrqsb9n+m35YL1EN9It9aMKqRXdCrnx4wcw=="],["M4qrLpNE3akKb+m7rbysvw==","ZqPjaSjrjeSO+51y","e0n88OvThX+Q4puGxAQodNJqhFYe4grxYJgKQRjuzcKo9AG4tg3bKA=="],["Kz9QYH+AIQofDgTWIGt2Sg==","zTIRWNLcfZQtptnO","LI/ZCEP2pepahmsGzCjMtzh2zLF3sGgVjTplzRE0B1vI2BqznO4RQg=="]],[["1cNHy6YNpwXOd73I24W01g==","x2tXOM3A94HLoEQB","hUtZ/OcUcfITWYbmhhXQ+2xlxSxoF8SDk5ryD4Mo6EbtWQQEC0ZCoQ=="]],[["6mfQPtsYl5AvDMKFLnx5iw==","7nscijTJ1grPnNzq","33B7jnLJTa8MVUQY7DRenYb+ulCY2lBT6OateacCCU+jPbig8/adeQ=="],["S/bUHwQKJvLK2429nlrFFg==","3csZnoEARMy+jSv5","4J24jPAjoHZ25u38cfuIxA2O2mfGChkjqYde5MkSEENPDAen2FrxZQ=="],["mEmkab40rjpUGWUk+R3h7A==","7pkmqkcP7LGpqVuj","wCNwt0KugklGPLJhZ+KUxIPPfGPb8Z1NxUSJcqajo+Vzde+zTuoW4Q=="]],[["iRfsqxxOUYWhx3dZMmPAvA==","GyOsPDaaTPhL6sPT","SQp2I0UGGLxoitvcL7L2ICpfc+lYvRzyZa2QpdRZsgO0Zq8TUtvIuA=="]]]};
+/*shared*/
+const b64=u=>btoa(String.fromCharCode(...u));
+// 全角半角・空白・カタカナひらがなの違いは同じ答えとして扱う
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s・.,、。\-]/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const keyOf=async(secret,salt)=>{
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:60000},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+};
+/*shared*/
+const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const open=async(secret,box)=>{
+  const [salt,iv,ct]=box.map(un),key=await keyOf(secret,salt);
+  try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct))}catch{return null}
+};
+const $=i=>document.getElementById(i),N=DATA.q.length,G=[0,1,2],KEY='nazotoki';
+let got=Array(N).fill(null),cur=0,view='q',busy=false,pics={};
+const part=g=>got.slice(g*3,g*3+3),done=g=>part(g).every(Boolean);
+// 1・4・7問目は最初から、ほかは同じセットの前の問題をとくと開く
+const unlocked=n=>n%3===0||!!got[n-1];
+const state=()=>({id:DATA.id,got,cur,view,draft:$('answer').value});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};
+function frame(v){
+  view=v;const h=typeof v==='number';
+  $('play').hidden=v!=='q';$('hint').hidden=!h;$('goal').hidden=v!=='goal';$('game').hidden=v==='goal';
+  $('sets').innerHTML=G.map(g=>`<div role="group" aria-label="セット${g+1}"><div class="balls">${[0,1,2].map(k=>{const n=g*3+k;return `<button type="button" data-n="${n}" class="${got[n]?'ok':''}" ${unlocked(n)?'':'disabled'} aria-current="${v==='q'&&n===cur}" aria-label="第${n+1}問${got[n]?' 正解ずみ':unlocked(n)?'':' 前の問題をとくと開きます'}"><span>${n+1}</span></button>`}).join('')}</div><button type="button" data-g="${g}" class="gift ${done(g)?'on':''}" ${done(g)?'':'disabled'}>ヒント${g+1}<br>${done(g)?'写真を見る':`あと${part(g).filter(x=>!x).length}問`}</button></div>`).join('');
+  save();
+}
+function show(i,msg=''){
+  cur=i;$('photo').src=`p${i+1}.jpg`;$('photo').alt=`第${i+1}問の写真`;$('title').textContent=`第${i+1}問`;
+  $('answer').value='';$('answer').disabled=$('send').disabled=!!got[i];$('msg').textContent=msg||(got[i]?'この問題は正解ずみです':'');
+  frame('q');
+}
+async function pic(g){
+  if(!pics[g]){
+    const r=await fetch(`h${g+1}.json`);if(!r.ok)throw Error(r.status);
+    const b=await open(part(g).join('|'),await r.json());if(!b)throw Error('open');
+    pics[g]='data:image/jpeg;base64,'+b;
+  }
+  return pics[g];
+}
+async function hint(g){
+  $('hintPic').src=await pic(g);$('hintPic').alt=`ヒント${g+1}の写真`;$('hintTitle').textContent=`ヒント${g+1}を手に入れた！`;
+  $('next').textContent=got.every(Boolean)?'3枚のヒントをまとめて見る':'次の問題へ';
+  frame(g);scrollTo(0,0);$('hintTitle').focus({preventScroll:true});
+}
+async function goal(){
+  const s=await Promise.all(G.map(pic));
+  $('all').innerHTML=s.map((u,g)=>`<figure><img class="pic" src="${u}" alt="ヒント${g+1}の写真"><figcaption>ヒント${g+1}</figcaption></figure>`).join('');
+  frame('goal');scrollTo(0,0);$('goalTitle').focus({preventScroll:true});
+}
+const after=()=>{let n=cur;do n=(n+1)%N;while((got[n]||!unlocked(n))&&n!==cur);return n};
+// 読み込みに失敗しても、もう一度押せばやり直せる
+async function guard(f){if(busy)return;busy=true;try{await f()}catch{show(cur,'ヒントを読み込めませんでした。上のボタンからもう一度開いてください')}finally{busy=false}}
+$('sets').onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled||busy)return;
+  if(b.dataset.g)guard(()=>hint(+b.dataset.g));else show(+b.dataset.n);
+};
+$('next').onclick=()=>got.every(Boolean)?guard(goal):show(got[cur]?after():cur);
+$('form').onsubmit=async e=>{
+  e.preventDefault();const a=norm($('answer').value);if(busy||got[cur])return;
+  if(!a){$('msg').textContent='名称を入力してください';return}
+  busy=true;$('send').disabled=true;$('msg').textContent='確認中…';let hit;
+  try{hit=(await Promise.all(DATA.q[cur].map(b=>open(a,b)))).find(Boolean);$('msg').textContent=hit?'正解！':'ちがいます。もう一度考えてみよう'}
+  catch{$('msg').textContent='確認できませんでした。もう一度押してください'}
+  busy=false;$('send').disabled=false;
+  if(!hit)return;
+  got[cur]=hit;save();const g=Math.floor(cur/3);
+  if(done(g))await guard(()=>hint(g));else{const c=cur;show(after(),`第${c+1}問 正解！次の問題です`)}
+};
+$('reset').onclick=()=>{got=Array(N).fill(null);pics={};show(0);scrollTo(0,0)};
+$('answer').oninput=save;
+async function start(s){
+  if(!s?.got)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  const ok=s?.id===DATA.id&&s.got?.length===N;
+  if(!ok)return show(0);
+  got=s.got;const v=s.view,d=s.draft;show(s.cur);
+  if(!got[cur])$('answer').value=d||'';
+  if(v==='goal'&&got.every(Boolean))await guard(goal);
+  else if(G.includes(v)&&done(v))await guard(()=>hint(v));
+}
+// 雪と、もみの木の景色
+$('snow').innerHTML=Array.from({length:26},(_,i)=>{const z=3+i%4*2;return `<i style="left:${i*37%100}%;width:${z}px;height:${z}px;--y:${i*53%100}%;animation-duration:${9+i*7%11}s;animation-delay:-${i*5%17}s"></i>`}).join('');
+const tree=(x,h,c)=>`<g transform="translate(${x} 100) scale(${h/100})"><path fill="#5b3a22" d="M-6-14h12V6H-6z"/><path fill="${c}" d="M0-100 24-62H12L34-36H18L42-10H-42L-18-36H-34L-12-62H-24z"/><path fill="#fffaf0" d="M0-100 12-81 0-85-12-81z"/><path fill="#ffd25e" d="m0-114 4 9 10 1-8 6 3 10-9-6-9 6 3-10-8-6 10-1z"/>${[[-9,-62,'#ff5a5f'],[8,-46,'#ffd25e'],[-16,-24,'#ffd25e'],[17,-20,'#ff5a5f']].map(([a,b,f])=>`<circle cx="${a}" cy="${b}" r="4" fill="${f}"/>`).join('')}</g>`;
+$('scene').innerHTML='<path fill="#cfe5dc" d="M0 80Q300 40 620 78T1200 66V110H0z"/>'+[[60,56],[210,72],[330,50],[430,84],[530,58],[640,76],[740,54],[850,82],[980,60],[1120,76]].map(([x,h],i)=>tree(x,h,i%2?'#1d7a52':'#2b9463')).join('')+'<path fill="#fffaf0" d="M0 94Q200 78 460 96T900 92T1200 96V110H0z"/>';
+const hot=window.claude?.hot;hot?.snapshot?.(state);
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
